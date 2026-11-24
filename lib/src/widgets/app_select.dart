@@ -1,28 +1,36 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
 /// Кастомный компонент выпадающего списка (Select) с вызовом BottomSheet.
-/// 
+///
+/// Назначение: выбрать одно значение из списка через системный bottom sheet.
+///
 /// Дата создания: 15-11-2026
-/// Автор создания: [Твой номер]
+/// Автор создания: 7
 class AppSelect extends StatelessWidget {
-  final String hintText;
-  final String? selectedValue;
-  final List<String> items;
-  final ValueChanged<String> onSelected;
-
   const AppSelect({
     super.key,
     required this.hintText,
     this.selectedValue,
     required this.items,
     required this.onSelected,
+    this.sheetTitle,
+    this.enabled = true,
   });
 
-  /// Метод для открытия BottomSheet
-  void _showBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+  final String hintText;
+  final String? selectedValue;
+  final List<String> items;
+  final ValueChanged<String> onSelected;
+  final String? sheetTitle;
+  final bool enabled;
+
+  /// Открывает bottom sheet и возвращает выбранное значение через [onSelected].
+  void showBottomSheet(BuildContext context) {
+    if (!enabled) return;
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.white,
       shape: const RoundedRectangleBorder(
@@ -31,11 +39,11 @@ class AppSelect extends StatelessWidget {
       builder: (BuildContext context) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                // Полоска-индикатор сверху (drag handle)
+              children: <Widget>[
+                // Индикатор возможности закрытия свайпом.
                 Container(
                   width: 40,
                   height: 4,
@@ -45,16 +53,18 @@ class AppSelect extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(hintText, style: AppTextStyles.title3Semibold),
+                Text(
+                  sheetTitle ?? hintText,
+                  style: AppTextStyles.title3Semibold,
+                ),
                 const SizedBox(height: 16),
                 const Divider(color: AppColors.cardLine),
-                // Список элементов
                 Flexible(
                   child: ListView.builder(
                     shrinkWrap: true,
                     itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final item = items[index];
+                    itemBuilder: (BuildContext context, int index) {
+                      final String item = items[index];
                       return ListTile(
                         title: Text(item, style: AppTextStyles.textRegular),
                         trailing: selectedValue == item
@@ -62,7 +72,7 @@ class AppSelect extends StatelessWidget {
                             : null,
                         onTap: () {
                           onSelected(item);
-                          Navigator.pop(context); // Закрываем BottomSheet
+                          Navigator.pop(context);
                         },
                       );
                     },
@@ -78,24 +88,33 @@ class AppSelect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => _showBottomSheet(context),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.inputLine, width: 1.5)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              selectedValue ?? hintText,
-              style: AppTextStyles.textRegular.copyWith(
-                color: selectedValue == null ? AppColors.placeholder : AppColors.black,
-              ),
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: selectedValue ?? hintText,
+      child: InkWell(
+        onTap: enabled ? () => showBottomSheet(context) : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: const BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: AppColors.inputLine, width: 1.5),
             ),
-            const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
-          ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                selectedValue ?? hintText,
+                style: AppTextStyles.textRegular.copyWith(
+                  color: selectedValue == null
+                      ? AppColors.placeholder
+                      : AppColors.black,
+                ),
+              ),
+              const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
+            ],
+          ),
         ),
       ),
     );

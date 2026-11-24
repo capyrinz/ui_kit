@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
+/// Поле ввода с состояниями из макета: по умолчанию, фокус, ошибка, disabled.
+///
+/// Назначение: инкапсулировать стиль и валидацию текстового ввода.
+///
+/// Дата создания: 14-11-2026
+/// Автор создания: 7
 class AppInput extends StatelessWidget {
-  final String hintText;
-  final String? errorText;
-  final TextEditingController? controller;
-  final bool obscureText;
-  final String? Function(String?)? validator; // Добавили валидатор
-  final Widget? suffixIcon; // Добавили иконку
-
   const AppInput({
     super.key,
     required this.hintText,
@@ -18,48 +18,88 @@ class AppInput extends StatelessWidget {
     this.obscureText = false,
     this.validator,
     this.suffixIcon,
+    this.labelText,
+    this.helperText,
+    this.onChanged,
+    this.enabled = true,
+    this.keyboardType,
+    this.textInputAction,
+    this.maxLines = 1,
   });
+
+  final String hintText;
+  final String? errorText;
+  final TextEditingController? controller;
+  final bool obscureText;
+  final String? Function(String?)? validator;
+  final Widget? suffixIcon;
+  final String? labelText;
+  final String? helperText;
+  final ValueChanged<String>? onChanged;
+  final bool enabled;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final int maxLines;
+
+  /// Цвет нижней линии зависит от ошибки и доступности поля.
+  Color get _lineColor {
+    if (!enabled) return AppColors.inputLine;
+    return errorText == null ? AppColors.inputLine : AppColors.error;
+  }
 
   @override
   Widget build(BuildContext context) {
-    Color lineColor = errorText != null ? AppColors.error : AppColors.inputLine;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextFormField(
-          controller: controller,
-          obscureText: obscureText,
-          validator: validator,
-          style: AppTextStyles.textRegular,
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: AppTextStyles.textRegular.copyWith(color: AppColors.placeholder),
-            suffixIcon: suffixIcon,
-            border: UnderlineInputBorder(
-              borderSide: BorderSide(color: lineColor, width: 1.5),
+    return Semantics(
+      textField: true,
+      enabled: enabled,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          TextFormField(
+            controller: controller,
+            obscureText: obscureText,
+            validator: validator,
+            onChanged: onChanged,
+            enabled: enabled,
+            keyboardType: keyboardType,
+            textInputAction: textInputAction,
+            maxLines: maxLines,
+            style: AppTextStyles.textRegular,
+            decoration: InputDecoration(
+              hintText: hintText,
+              labelText: labelText,
+              helperText: helperText,
+              hintStyle: AppTextStyles.textRegular.copyWith(
+                color: AppColors.placeholder,
+              ),
+              suffixIcon: suffixIcon,
+              border: UnderlineInputBorder(
+                borderSide: BorderSide(color: _lineColor, width: 1.5),
+              ),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: _lineColor, width: 1.5),
+              ),
+              focusedBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: AppColors.primary, width: 2),
+              ),
+              errorBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: AppColors.error, width: 1.5),
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
             ),
-            enabledBorder: UnderlineInputBorder(
-              borderSide: BorderSide(color: lineColor, width: 1.5),
-            ),
-            focusedBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: AppColors.primary, width: 2),
-            ),
-            errorBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: AppColors.error, width: 1.5),
-            ),
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
           ),
-        ),
-        if (errorText != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0),
-            child: Text(
-              errorText!,
-              style: AppTextStyles.caption2Regular.copyWith(color: AppColors.error),
+          if (errorText != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                errorText!,
+                style: AppTextStyles.caption2Regular.copyWith(
+                  color: AppColors.error,
+                ),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
