@@ -1,39 +1,44 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# ui_kit
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
+Независимая Flutter-библиотека UI-компонентов по макету Figma. Имеет собственную версию по semver и отдельный проект StoryBook в `example/`.
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
+## Состав
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+- `AppColors`, `AppTextStyles`, `AppTheme` — цвета, типографика PublicSans и `ThemeData`.
+- `AppButton` — состояния enabled/disabled/loading.
+- `AppInput` — состояния по умолчанию, фокус, ошибка и disabled; поддержка валидатора и suffix icon.
+- `AppSelect` — выбор значения через bottom sheet.
+- `AppPagination`, `AppCard`, `AppBottomBar`, `AppTimer`, `AppCheckbox` — компоненты экранов приложения.
 
-## Features
-
-TODO: List what your package can do. Maybe include images, gifs, or videos.
-
-## Getting started
-
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
-
-## Usage
-
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
+## Использование
 
 ```dart
-const like = 'sample';
+import 'package:ui_kit/ui_kit.dart';
+
+MaterialApp(
+  theme: AppTheme.light,
+  home: Scaffold(
+    body: AppButton(text: 'Start', onPressed: () {}),
+  ),
+);
 ```
 
-## Additional information
+## StoryBook
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+Отдельный проект находится в `example/`. Он показывает все состояния компонентов и подключает библиотеку через path dependency.
+
+```bash
+cd example
+flutter pub get
+flutter run
+```
+
+## Тесты
+
+```bash
+flutter test
+```
+
+## Версия
+
+`1.0.0` — выпуск UIKit с темой Figma, состояниями компонентов, StoryBook и тестами.

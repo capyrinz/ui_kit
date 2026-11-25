@@ -1,66 +1,74 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
-/// Перечисление состояний кнопки.
+/// Состояния кнопки UIKit.
 enum AppButtonState { enabled, disabled, loading }
 
 /// Кастомный виджет кнопки, реализующий дизайн и состояния из макета.
-/// 
+///
+/// Назначение: отобразить основное действие экрана и запретить повторные
+/// нажатия в состояниях disabled/loading.
+///
 /// Дата создания: 14-11-2026
-/// Автор создания: [Твой номер]
+/// Автор создания: 7
 class AppButton extends StatelessWidget {
-  final String text;
-  final VoidCallback? onPressed;
-  final AppButtonState state;
-
   const AppButton({
     super.key,
     required this.text,
     this.onPressed,
     this.state = AppButtonState.enabled,
+    this.semanticsLabel,
   });
 
-  /// Основной метод сборки виджета
+  final String text;
+  final VoidCallback? onPressed;
+  final AppButtonState state;
+  final String? semanticsLabel;
+
+  /// Возвращает доступный для нажатия callback только в состоянии enabled.
+  VoidCallback? get _callback =>
+      state == AppButtonState.enabled ? onPressed : null;
+
+  Color get _backgroundColor => switch (state) {
+    AppButtonState.enabled => AppColors.primary,
+    AppButtonState.disabled => AppColors.primary.withValues(alpha: 0.5),
+    AppButtonState.loading => AppColors.primary,
+  };
+
   @override
   Widget build(BuildContext context) {
-    Color bgColor;
-    Color txtColor = AppColors.white;
-
-    switch (state) {
-      case AppButtonState.enabled:
-        bgColor = AppColors.primary; 
-        break;
-      case AppButtonState.disabled:
-        bgColor = AppColors.primary.withValues(alpha: 0.5);
-        break;
-      case AppButtonState.loading:
-        bgColor = AppColors.primary; 
-        break;
-    }
-
-    return ElevatedButton(
-      onPressed: state == AppButtonState.enabled ? onPressed : null,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: bgColor,
-        disabledBackgroundColor: bgColor,
-        minimumSize: const Size(double.infinity, 56),
-        shape: const StadiumBorder(),
-        elevation: 0,
-      ),
-      child: state == AppButtonState.loading
-          ? const SizedBox(
-              height: 24,
-              width: 24,
-              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-            )
-          : Text(
-              text,
-              style: AppTextStyles.textMedium.copyWith(
-                color: txtColor,
-                fontSize: 18,
+    return Semantics(
+      button: true,
+      enabled: _callback != null,
+      label: semanticsLabel ?? text,
+      child: ElevatedButton(
+        onPressed: _callback,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _backgroundColor,
+          disabledBackgroundColor: _backgroundColor,
+          minimumSize: const Size(double.infinity, 56),
+          shape: const StadiumBorder(),
+          elevation: 0,
+        ),
+        child: state == AppButtonState.loading
+            ? const SizedBox(
+                height: 24,
+                width: 24,
+                child: CircularProgressIndicator(
+                  color: AppColors.white,
+                  strokeWidth: 2,
+                ),
+              )
+            : Text(
+                text,
+                style: AppTextStyles.textMedium.copyWith(
+                  color: AppColors.white,
+                  fontSize: 18,
+                ),
               ),
-            ),
+      ),
     );
   }
 }
