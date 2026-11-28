@@ -34,45 +34,60 @@ class AppCard extends StatelessWidget {
       child: InkWell(
         onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(16),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: AppColors.primaryGradient,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      title,
-                      style: AppTextStyles.title3Semibold.copyWith(
-                        color: AppColors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      description,
-                      style: AppTextStyles.captionRegular.copyWith(
-                        color: AppColors.white.withValues(alpha: 0.9),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Icon(Icons.arrow_forward, color: AppColors.white),
-                  ],
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final bool compact = constraints.maxWidth < 420;
+            final Widget content = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: AppTextStyles.title3Semibold.copyWith(
+                    color: AppColors.white,
+                  ),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  description,
+                  style: AppTextStyles.captionRegular.copyWith(
+                    color: AppColors.white.withValues(alpha: 0.9),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Icon(Icons.arrow_forward, color: AppColors.white),
+              ],
+            );
+            final Widget iconWidget = Icon(
+              icon,
+              size: compact ? 48 : 70,
+              color: AppColors.white.withValues(alpha: 0.8),
+            );
+            return Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(compact ? 16 : 20),
+              decoration: BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                borderRadius: BorderRadius.circular(16),
               ),
-              const SizedBox(width: 8),
-              Icon(
-                icon,
-                size: 70,
-                color: AppColors.white.withValues(alpha: 0.8),
-              ),
-            ],
-          ),
+              child: compact
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        content,
+                        const SizedBox(height: 12),
+                        iconWidget,
+                      ],
+                    )
+                  : Row(
+                      children: <Widget>[
+                        Expanded(child: content),
+                        const SizedBox(width: 8),
+                        iconWidget,
+                      ],
+                    ),
+            );
+          },
         ),
       ),
     );

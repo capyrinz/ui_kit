@@ -140,22 +140,48 @@ class _StoryBookPageState extends State<StoryBookPage> {
       SizedBox(height: 12),
       AppInput(hintText: 'With error', errorText: 'Некорректное значение'),
       SizedBox(height: 12),
+      AppInput(
+        hintText: 'With label and helper',
+        labelText: 'Label',
+        helperText: 'Подсказка под полем',
+      ),
+      SizedBox(height: 12),
       AppInput(hintText: 'Disabled', enabled: false),
     ],
   );
 
-  Widget _buildSelect() => AppSelect(
-    hintText: 'Category',
-    sheetTitle: 'Choose category',
-    selectedValue: _selectedCategory,
-    items: const <String>['Image Puzzle', 'Circle Puzzle'],
-    onSelected: (String value) => setState(() => _selectedCategory = value),
+  Widget _buildSelect() => Column(
+    children: <Widget>[
+      AppSelect(
+        hintText: 'Category',
+        sheetTitle: 'Choose category',
+        selectedValue: _selectedCategory,
+        items: const <String>['Image Puzzle', 'Circle Puzzle'],
+        onSelected: (String value) => setState(() => _selectedCategory = value),
+      ),
+      const SizedBox(height: 12),
+      AppSelect(
+        hintText: 'Disabled',
+        items: const <String>['Image Puzzle', 'Circle Puzzle'],
+        onSelected: (String value) {},
+        enabled: false,
+      ),
+    ],
   );
 
-  Widget _buildCheckbox() => AppCheckbox(
-    value: _checkboxValue,
-    label: 'Remind me 1 hour before',
-    onChanged: (bool? value) => setState(() => _checkboxValue = value ?? false),
+  Widget _buildCheckbox() => Column(
+    children: <Widget>[
+      AppCheckbox(
+        value: _checkboxValue,
+        label: 'Remind me 1 hour before',
+        onChanged: (bool? value) =>
+            setState(() => _checkboxValue = value ?? false),
+      ),
+      const SizedBox(height: 12),
+      const AppCheckbox(value: false, label: 'Unchecked'),
+      const SizedBox(height: 12),
+      const AppCheckbox(value: true, label: 'Disabled', enabled: false),
+    ],
   );
 
   Widget _buildPagination() => AppPagination(
@@ -164,9 +190,20 @@ class _StoryBookPageState extends State<StoryBookPage> {
     onPageSelected: (int index) => setState(() => _paginationIndex = index),
   );
 
-  Widget _buildCard() => const AppCard(
-    title: 'Schedule',
-    description: 'Create a game and invite players.',
-    icon: Icons.calendar_month,
+  Widget _buildCard() => const Column(
+    children: <Widget>[
+      AppCard(
+        title: 'Schedule',
+        description: 'Create a game and invite players.',
+        icon: Icons.calendar_month,
+      ),
+      SizedBox(height: 12),
+      AppCard(
+        title: 'Disabled',
+        description: 'Card without action.',
+        icon: Icons.block,
+        enabled: false,
+      ),
+    ],
   );
 }

@@ -1,3 +1,9 @@
+/// Публичный API библиотеки UIKit: токены, тема и переиспользуемые виджеты.
+///
+/// Дата создания: 14-11-2026
+/// Автор создания: 7
+library;
+
 export 'src/theme/app_colors.dart';
 export 'src/theme/app_text_styles.dart';
 export 'src/theme/app_theme.dart';

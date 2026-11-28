@@ -39,36 +39,43 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: _callback != null,
-      label: semanticsLabel ?? text,
-      child: ElevatedButton(
-        onPressed: _callback,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: _backgroundColor,
-          disabledBackgroundColor: _backgroundColor,
-          minimumSize: const Size(double.infinity, 56),
-          shape: const StadiumBorder(),
-          elevation: 0,
-        ),
-        child: state == AppButtonState.loading
-            ? const SizedBox(
-                height: 24,
-                width: 24,
-                child: CircularProgressIndicator(
-                  color: AppColors.white,
-                  strokeWidth: 2,
-                ),
-              )
-            : Text(
-                text,
-                style: AppTextStyles.textMedium.copyWith(
-                  color: AppColors.white,
-                  fontSize: 18,
-                ),
-              ),
-      ),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool compact = constraints.maxWidth < 360;
+        return Semantics(
+          button: true,
+          enabled: _callback != null,
+          label: semanticsLabel ?? text,
+          child: ElevatedButton(
+            onPressed: _callback,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _backgroundColor,
+              disabledBackgroundColor: _backgroundColor,
+              minimumSize: Size(double.infinity, compact ? 52 : 56),
+              padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 24),
+              shape: const StadiumBorder(),
+              elevation: 0,
+            ),
+            child: state == AppButtonState.loading
+                ? const SizedBox(
+                    height: 24,
+                    width: 24,
+                    child: CircularProgressIndicator(
+                      color: AppColors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : Text(
+                    text,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.textMedium.copyWith(
+                      color: AppColors.white,
+                      fontSize: compact ? 16 : 18,
+                    ),
+                  ),
+          ),
+        );
+      },
     );
   }
 }

@@ -49,57 +49,65 @@ class AppInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      textField: true,
-      enabled: enabled,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          TextFormField(
-            controller: controller,
-            obscureText: obscureText,
-            validator: validator,
-            onChanged: onChanged,
-            enabled: enabled,
-            keyboardType: keyboardType,
-            textInputAction: textInputAction,
-            maxLines: maxLines,
-            style: AppTextStyles.textRegular,
-            decoration: InputDecoration(
-              hintText: hintText,
-              labelText: labelText,
-              helperText: helperText,
-              hintStyle: AppTextStyles.textRegular.copyWith(
-                color: AppColors.placeholder,
-              ),
-              suffixIcon: suffixIcon,
-              border: UnderlineInputBorder(
-                borderSide: BorderSide(color: _lineColor, width: 1.5),
-              ),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: _lineColor, width: 1.5),
-              ),
-              focusedBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: AppColors.primary, width: 2),
-              ),
-              errorBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: AppColors.error, width: 1.5),
-              ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
-          if (errorText != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                errorText!,
-                style: AppTextStyles.caption2Regular.copyWith(
-                  color: AppColors.error,
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool compact = constraints.maxWidth < 360;
+        return Semantics(
+          textField: true,
+          enabled: enabled,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              TextFormField(
+                controller: controller,
+                obscureText: obscureText,
+                validator: validator,
+                onChanged: onChanged,
+                enabled: enabled,
+                keyboardType: keyboardType,
+                textInputAction: textInputAction,
+                maxLines: maxLines,
+                style: AppTextStyles.textRegular,
+                decoration: InputDecoration(
+                  hintText: hintText,
+                  labelText: labelText,
+                  helperText: helperText,
+                  hintStyle: AppTextStyles.textRegular.copyWith(
+                    color: AppColors.placeholder,
+                    fontSize: compact ? 14 : 16,
+                  ),
+                  suffixIcon: suffixIcon,
+                  border: UnderlineInputBorder(
+                    borderSide: BorderSide(color: _lineColor, width: 1.5),
+                  ),
+                  enabledBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: _lineColor, width: 1.5),
+                  ),
+                  focusedBorder: const UnderlineInputBorder(
+                    borderSide: BorderSide(color: AppColors.primary, width: 2),
+                  ),
+                  errorBorder: const UnderlineInputBorder(
+                    borderSide: BorderSide(color: AppColors.error, width: 1.5),
+                  ),
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: compact ? 10 : 12,
+                  ),
                 ),
               ),
-            ),
-        ],
-      ),
+              if (errorText != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    errorText!,
+                    style: AppTextStyles.caption2Regular.copyWith(
+                      color: AppColors.error,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
