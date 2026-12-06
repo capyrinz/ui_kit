@@ -4,11 +4,12 @@
 
 ## Состав
 
-- `AppColors`, `AppTextStyles`, `AppTheme` — цвета, типографика PublicSans и `ThemeData`.
+- `AppColors`, `AppTextStyles`, `AppTheme` — цвета, типографика Poppins и `ThemeData`.
 - `AppButton` — состояния enabled/disabled/loading.
 - `AppInput` — состояния по умолчанию, фокус, ошибка и disabled; поддержка валидатора и suffix icon.
 - `AppSelect` — выбор значения через bottom sheet.
 - `AppPagination`, `AppCard`, `AppBottomBar`, `AppTimer`, `AppCheckbox` — компоненты экранов приложения.
+- `AppCard` поддерживает как системную иконку, так и готовую PNG-иллюстрацию через параметр `illustration`.
 
 ## Использование
 

@@ -1,6 +1,6 @@
 name: ui_kit
 description: "Независимая Flutter-библиотека компонентов: цвета, тема, типографика и состояния элементов по макету Figma."
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/capyrinz/ui_kit
 
 environment:
@@ -19,15 +19,15 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
-    - family: PublicSans
+    - family: Poppins
       fonts:
-        - asset: assets/fonts/PublicSans-Regular.ttf
+        - asset: assets/fonts/Poppins-Regular.ttf
           weight: 400
-        - asset: assets/fonts/PublicSans-Medium.ttf
+        - asset: assets/fonts/Poppins-Medium.ttf
           weight: 500
-        - asset: assets/fonts/PublicSans-SemiBold.ttf
+        - asset: assets/fonts/Poppins-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/PublicSans-Bold.ttf
+        - asset: assets/fonts/Poppins-Bold.ttf
           weight: 700
-        - asset: assets/fonts/PublicSans-ExtraBold.ttf
+        - asset: assets/fonts/Poppins-ExtraBold.ttf
           weight: 800

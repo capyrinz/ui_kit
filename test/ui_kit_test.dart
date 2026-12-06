@@ -10,7 +10,7 @@ void main() {
       AppTheme.light.textTheme.bodyLarge?.fontFamily,
       AppTextStyles.fontFamily,
     );
-    expect(AppColors.primary, const Color(0xFFF22E63));
+    expect(AppColors.primary, const Color(0xFFFF3B64));
   });
 
   testWidgets('AppButton активна и вызывает callback', (

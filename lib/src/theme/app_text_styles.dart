@@ -12,7 +12,7 @@ class AppTextStyles {
   AppTextStyles._();
 
   /// Имя шрифта, зарегистрированного в pubspec.yaml библиотеки.
-  static const String fontFamily = 'PublicSans';
+  static const String fontFamily = 'Poppins';
 
   static const TextStyle title1Semibold = TextStyle(
     fontSize: 32,

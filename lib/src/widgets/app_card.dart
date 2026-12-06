@@ -14,14 +14,20 @@ class AppCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.description,
-    required this.icon,
+    this.icon,
+    this.illustration,
     this.onTap,
     this.enabled = true,
   });
 
   final String title;
   final String description;
-  final IconData icon;
+
+  /// Иконка-заглушка, если не передана готовая иллюстрация.
+  final IconData? icon;
+
+  /// Иллюстрация из макета (например, PNG-ассет).
+  final Widget? illustration;
   final VoidCallback? onTap;
   final bool enabled;
 
@@ -58,11 +64,18 @@ class AppCard extends StatelessWidget {
                 const Icon(Icons.arrow_forward, color: AppColors.white),
               ],
             );
-            final Widget iconWidget = Icon(
-              icon,
-              size: compact ? 48 : 70,
-              color: AppColors.white.withValues(alpha: 0.8),
-            );
+            final double visualSize = compact ? 64 : 90;
+            final Widget visual = illustration == null
+                ? Icon(
+                    icon ?? Icons.arrow_forward,
+                    size: compact ? 48 : 70,
+                    color: AppColors.white.withValues(alpha: 0.8),
+                  )
+                : SizedBox(
+                    width: visualSize,
+                    height: visualSize,
+                    child: FittedBox(fit: BoxFit.contain, child: illustration),
+                  );
             return Container(
               width: double.infinity,
               padding: EdgeInsets.all(compact ? 16 : 20),
@@ -70,22 +83,14 @@ class AppCard extends StatelessWidget {
                 gradient: AppColors.primaryGradient,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: compact
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        content,
-                        const SizedBox(height: 12),
-                        iconWidget,
-                      ],
-                    )
-                  : Row(
-                      children: <Widget>[
-                        Expanded(child: content),
-                        const SizedBox(width: 8),
-                        iconWidget,
-                      ],
-                    ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Expanded(child: content),
+                  const SizedBox(width: 8),
+                  visual,
+                ],
+              ),
             );
           },
         ),
