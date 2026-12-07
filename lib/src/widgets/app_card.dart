@@ -64,11 +64,11 @@ class AppCard extends StatelessWidget {
                 const Icon(Icons.arrow_forward, color: AppColors.white),
               ],
             );
-            final double visualSize = compact ? 64 : 90;
+            final double visualSize = compact ? 72 : 100;
             final Widget visual = illustration == null
                 ? Icon(
                     icon ?? Icons.arrow_forward,
-                    size: compact ? 48 : 70,
+                    size: compact ? 52 : 76,
                     color: AppColors.white.withValues(alpha: 0.8),
                   )
                 : SizedBox(

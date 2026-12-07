@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -11,17 +9,19 @@ class AppBottomBarItem {
     required this.icon,
     required this.label,
     required this.index,
+    this.iconBuilder,
   });
-
   final IconData icon;
   final String label;
   final int index;
+
+  /// Опциональный билдер иконки (для PNG-иконок из макета).
+  final Widget Function(Color color, double size)? iconBuilder;
 }
 
-/// Нижняя навигационная панель с плавно перемещающимся выступом.
+/// Нижняя навигационная панель с перетекающим куполом и активным кружком.
 ///
-/// Назначение: обеспечить переходы между разделами и визуально выделить
-/// активный таб приподнятой круглой кнопкой.
+/// Назначение: 5 равноправных вкладок; активная иконка поднимается в круг.
 ///
 /// Дата создания: 15-11-2026
 /// Автор создания: 7
@@ -33,7 +33,7 @@ class AppBottomBar extends StatefulWidget {
     this.items = const <AppBottomBarItem>[
       AppBottomBarItem(icon: Icons.bar_chart, label: 'Statistics', index: 0),
       AppBottomBarItem(
-        icon: Icons.explore_outlined,
+        icon: Icons.location_on_outlined,
         label: 'Discover',
         index: 1,
       ),
@@ -50,41 +50,27 @@ class AppBottomBar extends StatefulWidget {
       AppBottomBarItem(icon: Icons.person_outline, label: 'Profile', index: 4),
     ],
   });
-
   final int currentIndex;
   final ValueChanged<int> onTap;
   final List<AppBottomBarItem> items;
-
   @override
   State<AppBottomBar> createState() => _AppBottomBarState();
 }
 
 class _AppBottomBarState extends State<AppBottomBar>
     with SingleTickerProviderStateMixin {
-  static const double _height = 104;
-  static const double _panelTop = 46;
-  static const double _circleCenterY = 30;
-  static const double _bumpTop = 12;
-
   late final AnimationController _controller;
-  late double _fromPosition;
-  late double _toPosition;
-  late int _selectedPosition;
-
-  double get _currentPosition {
-    final double progress = Curves.easeOutCubic.transform(_controller.value);
-    return _fromPosition + (_toPosition - _fromPosition) * progress;
-  }
+  late double _from;
+  late double _to;
 
   @override
   void initState() {
     super.initState();
-    _selectedPosition = _positionFor(widget.currentIndex);
-    _fromPosition = _selectedPosition.toDouble();
-    _toPosition = _fromPosition;
+    _from = _indexFor(widget.currentIndex).toDouble();
+    _to = _from;
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 280),
+      duration: const Duration(milliseconds: 350),
       value: 1,
     );
   }
@@ -93,7 +79,7 @@ class _AppBottomBarState extends State<AppBottomBar>
   void didUpdateWidget(covariant AppBottomBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.currentIndex != widget.currentIndex) {
-      _animateTo(_positionFor(widget.currentIndex));
+      _animateTo(_indexFor(widget.currentIndex));
     }
   }
 
@@ -103,246 +89,226 @@ class _AppBottomBarState extends State<AppBottomBar>
     super.dispose();
   }
 
-  int _positionFor(int index) {
-    final int position = widget.items.indexWhere((item) => item.index == index);
-    if (position >= 0) return position;
-    return math.max(0, math.min(index, widget.items.length - 1));
+  int _indexFor(int index) {
+    final int i = widget.items.indexWhere(
+      (AppBottomBarItem e) => e.index == index,
+    );
+    return i >= 0 ? i : index.clamp(0, widget.items.length - 1);
   }
 
-  void _animateTo(int position) {
-    if (position == _selectedPosition) return;
-    _fromPosition = _currentPosition;
-    _toPosition = position.toDouble();
-    setState(() => _selectedPosition = position);
+  void _animateTo(int index) {
+    _from = _currentPos;
+    _to = index.toDouble();
     _controller.forward(from: 0);
   }
 
-  void _handleTap(int position) {
-    widget.onTap(widget.items[position].index);
+  double get _currentPos {
+    final double t = Curves.fastOutSlowIn.transform(
+      _controller.value.clamp(0.0, 1.0),
+    );
+    return _from + (_to - _from) * t;
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.items.isEmpty) return const SizedBox.shrink();
-    final double bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final double safeBottom = MediaQuery.paddingOf(context).bottom;
+    const double panelTop = 34;
+    const double barHeight = 68;
+    const double circleSize = 58;
+    const double circleTop = 2;
+    final double totalHeight = panelTop + barHeight + safeBottom;
     return SizedBox(
-      height: _height + bottomInset,
-      child: ColoredBox(
-        color: AppColors.white,
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final double itemWidth = constraints.maxWidth / widget.items.length;
-            final double bubbleSize = math.min(50.0, itemWidth * 0.78);
-            final double bumpHalfWidth = math.min(38.0, itemWidth * 0.5);
-
-            return AnimatedBuilder(
-              animation: _controller,
-              builder: (BuildContext context, Widget? child) {
-                final double bumpCenterX = (_currentPosition + 0.5) * itemWidth;
-
-                return Stack(
-                  clipBehavior: Clip.none,
-                  children: <Widget>[
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: _BottomBarWavePainter(
-                          color: AppColors.primary,
-                          bottom: _height + bottomInset,
-                          bumpCenterX: bumpCenterX,
-                          bumpHalfWidth: bumpHalfWidth,
-                          panelTop: _panelTop,
-                          bumpTop: _bumpTop,
-                        ),
+      height: totalHeight,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double tabW = constraints.maxWidth / widget.items.length;
+          return AnimatedBuilder(
+            animation: _controller,
+            builder: (BuildContext context, Widget? child) {
+              final double activeX = (_currentPos + 0.5) * tabW;
+              final int activePos = _indexFor(widget.currentIndex);
+              return Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _BarPainter(
+                        activeX: activeX,
+                        panelTop: panelTop,
+                        bumpHeight: 28,
+                        color: AppColors.primary,
                       ),
                     ),
-                    Positioned(
-                      top: _panelTop,
-                      left: 0,
-                      right: 0,
-                      bottom: bottomInset,
-                      child: Row(
-                        children: <Widget>[
-                          for (int i = 0; i < widget.items.length; i++)
-                            _buildItem(widget.items[i], i),
-                        ],
-                      ),
-                    ),
-                    Positioned(
-                      left: bumpCenterX - bubbleSize / 2,
-                      top: _circleCenterY - bubbleSize / 2,
-                      child: _buildActiveBubble(
-                        widget.items[_selectedPosition],
-                        bubbleSize,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildItem(AppBottomBarItem item, int position) {
-    final bool isSelected = position == _selectedPosition;
-
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: isSelected,
-        label: item.label,
-        child: InkWell(
-          onTap: () => _handleTap(position),
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 160),
-            opacity: isSelected ? 0 : 1,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  item.icon,
-                  size: 22,
-                  color: AppColors.white.withValues(alpha: 0.65),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.caption2Bold.copyWith(
-                    color: AppColors.white.withValues(alpha: 0.65),
-                    fontSize: 9,
                   ),
-                ),
-              ],
-            ),
-          ),
-        ),
+                  Positioned(
+                    left: activeX - circleSize / 2,
+                    top: circleTop,
+                    child: Container(
+                      width: circleSize,
+                      height: circleSize,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 4),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: Row(
+                      children: <Widget>[
+                        for (int i = 0; i < widget.items.length; i++)
+                          _TabItem(
+                            item: widget.items[i],
+                            width: tabW,
+                            selected: i == activePos,
+                            panelTop: panelTop,
+                            barHeight: barHeight,
+                            safeBottom: safeBottom,
+                            circleTop: circleTop,
+                            circleSize: circleSize,
+                            onTap: () => widget.onTap(widget.items[i].index),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          );
+        },
       ),
     );
   }
+}
 
-  Widget _buildActiveBubble(AppBottomBarItem item, double size) {
+/// Вкладка панели: иконка поднимается в круг, подпись скрывается.
+class _TabItem extends StatelessWidget {
+  const _TabItem({
+    required this.item,
+    required this.width,
+    required this.selected,
+    required this.panelTop,
+    required this.barHeight,
+    required this.safeBottom,
+    required this.circleTop,
+    required this.circleSize,
+    required this.onTap,
+  });
+  final AppBottomBarItem item;
+  final double width;
+  final bool selected;
+  final double panelTop;
+  final double barHeight;
+  final double safeBottom;
+  final double circleTop;
+  final double circleSize;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final Color color = selected
+        ? AppColors.white
+        : AppColors.white.withValues(alpha: 0.75);
+    final Widget icon =
+        item.iconBuilder?.call(color, 24) ??
+        Icon(item.icon, color: color, size: 24);
+    final double inactiveTop = panelTop + 10;
+    final double activeTop = circleTop + (circleSize - 24) / 2;
     return Semantics(
       button: true,
-      selected: true,
+      selected: selected,
       label: item.label,
       child: GestureDetector(
-        onTap: () => _handleTap(_selectedPosition),
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.white, width: 3),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.18),
-                blurRadius: 10,
-                offset: const Offset(0, 5),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: width,
+          height: panelTop + barHeight + safeBottom,
+          child: Column(
+            children: <Widget>[
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 320),
+                curve: Curves.fastOutSlowIn,
+                height: selected ? activeTop : inactiveTop,
+              ),
+              AnimatedScale(
+                duration: const Duration(milliseconds: 300),
+                scale: selected ? 1.15 : 1.0,
+                child: icon,
+              ),
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: selected ? 0.0 : 1.0,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption2Bold.copyWith(
+                      color: color,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
-          child: Icon(item.icon, color: AppColors.white, size: size * 0.46),
         ),
       ),
     );
   }
 }
 
-/// Рисует панель с плавным выступом под активной вкладкой.
-///
-/// Дата создания: 06-12-2026
-/// Автор создания: 7
-class _BottomBarWavePainter extends CustomPainter {
-  const _BottomBarWavePainter({
-    required this.color,
-    required this.bottom,
-    required this.bumpCenterX,
-    required this.bumpHalfWidth,
+class _BarPainter extends CustomPainter {
+  const _BarPainter({
+    required this.activeX,
     required this.panelTop,
-    required this.bumpTop,
+    required this.bumpHeight,
+    required this.color,
   });
-
-  final Color color;
-  final double bottom;
-  final double bumpCenterX;
-  final double bumpHalfWidth;
+  final double activeX;
   final double panelTop;
-  final double bumpTop;
-
+  final double bumpHeight;
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
-    const double cornerRadius = 6;
-    final double width = size.width;
-    final double leftStart = math.max(
-      cornerRadius,
-      bumpCenterX - bumpHalfWidth,
-    );
-    final double rightEnd = math.min(
-      width - cornerRadius,
-      bumpCenterX + bumpHalfWidth,
-    );
-
-    final Path path = Path()
-      ..moveTo(0, bottom)
-      ..lineTo(0, panelTop + cornerRadius)
-      ..quadraticBezierTo(0, panelTop, cornerRadius, panelTop);
-
-    if (leftStart > cornerRadius) {
-      path.lineTo(leftStart, panelTop);
-    }
-
-    final double leftSpan = bumpCenterX - leftStart;
+    final Paint paint = Paint()..color = color;
+    final Path path = Path();
+    final double w = size.width;
+    final double h = size.height;
+    const double bumpW = 46;
+    final double top = panelTop;
+    final double peak = panelTop - bumpHeight;
+    path.moveTo(0, top);
+    path.lineTo(activeX - bumpW - 18, top);
     path.cubicTo(
-      leftStart + leftSpan * 0.45,
-      panelTop,
-      bumpCenterX - leftSpan * 0.45,
-      bumpTop,
-      bumpCenterX,
-      bumpTop,
+      activeX - bumpW + 8,
+      top,
+      activeX - bumpW + 8,
+      peak,
+      activeX,
+      peak,
     );
-
-    final double rightSpan = rightEnd - bumpCenterX;
     path.cubicTo(
-      bumpCenterX + rightSpan * 0.45,
-      bumpTop,
-      rightEnd - rightSpan * 0.45,
-      panelTop,
-      rightEnd,
-      panelTop,
+      activeX + bumpW - 8,
+      peak,
+      activeX + bumpW - 8,
+      top,
+      activeX + bumpW + 18,
+      top,
     );
-
-    if (rightEnd < width - cornerRadius) {
-      path.lineTo(width - cornerRadius, panelTop);
-    }
-
-    path
-      ..quadraticBezierTo(width, panelTop, width, panelTop + cornerRadius)
-      ..lineTo(width, bottom)
-      ..close();
-
-    canvas.drawPath(
-      path.shift(const Offset(0, 4)),
-      Paint()
-        ..color = AppColors.black.withValues(alpha: 0.12)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-    );
-    canvas.drawPath(path, Paint()..color = color);
+    path.lineTo(w, top);
+    path.lineTo(w, h);
+    path.lineTo(0, h);
+    path.close();
+    canvas.drawShadow(path, Colors.black.withValues(alpha: 0.18), 8, false);
+    canvas.drawPath(path, paint);
   }
 
   @override
-  bool shouldRepaint(covariant _BottomBarWavePainter oldDelegate) {
-    return oldDelegate.color != color ||
-        oldDelegate.bottom != bottom ||
-        oldDelegate.bumpCenterX != bumpCenterX ||
-        oldDelegate.bumpHalfWidth != bumpHalfWidth ||
-        oldDelegate.panelTop != panelTop ||
-        oldDelegate.bumpTop != bumpTop;
-  }
+  bool shouldRepaint(covariant _BarPainter oldDelegate) =>
+      oldDelegate.activeX != activeX ||
+      oldDelegate.panelTop != panelTop ||
+      oldDelegate.bumpHeight != bumpHeight ||
+      oldDelegate.color != color;
 }
