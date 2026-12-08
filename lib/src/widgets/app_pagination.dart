@@ -45,7 +45,7 @@ class AppPagination extends StatelessWidget {
               height: 6,
               width: isActive ? 24 : 6,
               decoration: BoxDecoration(
-                color: isActive ? AppColors.primary : AppColors.inputLine,
+                color: isActive ? AppColors.primary : AppColors.inputStroke,
                 borderRadius: BorderRadius.circular(3),
               ),
             ),

@@ -43,8 +43,8 @@ class AppInput extends StatelessWidget {
 
   /// Цвет нижней линии зависит от ошибки и доступности поля.
   Color get _lineColor {
-    if (!enabled) return AppColors.inputLine;
-    return errorText == null ? AppColors.inputLine : AppColors.error;
+    if (!enabled) return AppColors.inputStroke;
+    return errorText == null ? AppColors.inputStroke : AppColors.error;
   }
 
   @override

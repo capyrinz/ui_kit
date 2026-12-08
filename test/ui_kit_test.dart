@@ -136,6 +136,30 @@ void main() {
     expect(tapped, 0);
   });
 
+  testWidgets('AppBottomBar сохраняет подпись активной вкладки и safe area', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(400, 800),
+            viewPadding: EdgeInsets.only(bottom: 24),
+          ),
+          child: Scaffold(
+            body: AppBottomBar(currentIndex: 1, onTap: (int index) {}),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Discover'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(AppBottomBar)).height,
+      greaterThanOrEqualTo(136),
+    );
+  });
+
   testWidgets('AppCard и AppTimer отображают данные и реагируют на тап', (
     WidgetTester tester,
   ) async {

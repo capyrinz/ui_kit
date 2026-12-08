@@ -29,10 +29,10 @@ class AppCheckbox extends StatelessWidget {
     borderRadius: BorderRadius.circular(6),
     border: Border.all(
       color: !enabled
-          ? AppColors.inputLine
+          ? AppColors.inputStroke
           : value
           ? AppColors.primary
-          : AppColors.inputLine,
+          : AppColors.inputStroke,
       width: 2,
     ),
   );

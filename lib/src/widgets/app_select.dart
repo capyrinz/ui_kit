@@ -48,7 +48,7 @@ class AppSelect extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.inputLine,
+                    color: AppColors.inputStroke,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -58,7 +58,7 @@ class AppSelect extends StatelessWidget {
                   style: AppTextStyles.title3Semibold,
                 ),
                 const SizedBox(height: 16),
-                const Divider(color: AppColors.cardLine),
+                const Divider(color: AppColors.cardStroke),
                 Flexible(
                   child: ListView.builder(
                     shrinkWrap: true,
@@ -98,7 +98,7 @@ class AppSelect extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: const BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: AppColors.inputLine, width: 1.5),
+              bottom: BorderSide(color: AppColors.inputStroke, width: 1.5),
             ),
           ),
           child: Row(

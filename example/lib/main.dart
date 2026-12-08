@@ -97,7 +97,7 @@ class _StoryBookPageState extends State<StoryBookPage> {
       _colorBox(AppColors.error, 'error'),
       _colorBox(AppColors.success, 'success'),
       _colorBox(AppColors.black, 'black'),
-      _colorBox(AppColors.inputLine, 'inputLine'),
+      _colorBox(AppColors.inputStroke, 'inputStroke'),
     ],
   );
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -21,7 +23,8 @@ class AppBottomBarItem {
 
 /// Нижняя навигационная панель с перетекающим куполом и активным кружком.
 ///
-/// Назначение: 5 равноправных вкладок; активная иконка поднимается в круг.
+/// Назначение: 5 равноправных вкладок; активная иконка поднимается в круг,
+/// а купол вокруг неё движется вместе с выбранной вкладкой.
 ///
 /// Дата создания: 15-11-2026
 /// Автор создания: 7
@@ -59,6 +62,13 @@ class AppBottomBar extends StatefulWidget {
 
 class _AppBottomBarState extends State<AppBottomBar>
     with SingleTickerProviderStateMixin {
+  static const double _panelTop = 44;
+  static const double _barHeight = 68;
+  static const double _circleSize = 58;
+  static const double _circleTop = 8;
+  static const double _bumpRadius = _circleSize / 2 + 5;
+  static const double _circleCenterY = _circleTop + _circleSize / 2;
+
   late final AnimationController _controller;
   late double _from;
   late double _to;
@@ -111,12 +121,13 @@ class _AppBottomBarState extends State<AppBottomBar>
 
   @override
   Widget build(BuildContext context) {
-    final double safeBottom = MediaQuery.paddingOf(context).bottom;
-    const double panelTop = 34;
-    const double barHeight = 68;
-    const double circleSize = 58;
-    const double circleTop = 2;
-    final double totalHeight = panelTop + barHeight + safeBottom;
+    // viewPadding не уменьшается клавиатурой; минимум 16 px защищает от
+    // наложения системной навигации на подписи на устройствах без inset.
+    final double safeBottom = math.max(
+      MediaQuery.viewPaddingOf(context).bottom,
+      16,
+    );
+    final double totalHeight = _panelTop + _barHeight + safeBottom;
     return SizedBox(
       height: totalHeight,
       child: LayoutBuilder(
@@ -134,22 +145,23 @@ class _AppBottomBarState extends State<AppBottomBar>
                     child: CustomPaint(
                       painter: _BarPainter(
                         activeX: activeX,
-                        panelTop: panelTop,
-                        bumpHeight: 28,
+                        panelTop: _panelTop,
+                        circleCenterY: _circleCenterY,
+                        bumpRadius: _bumpRadius,
                         color: AppColors.primary,
                       ),
                     ),
                   ),
                   Positioned(
-                    left: activeX - circleSize / 2,
-                    top: circleTop,
+                    left: activeX - _circleSize / 2,
+                    top: _circleTop,
                     child: Container(
-                      width: circleSize,
-                      height: circleSize,
+                      width: _circleSize,
+                      height: _circleSize,
                       decoration: BoxDecoration(
                         color: AppColors.primary,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 4),
+                        border: Border.all(color: AppColors.white, width: 4),
                       ),
                     ),
                   ),
@@ -161,11 +173,11 @@ class _AppBottomBarState extends State<AppBottomBar>
                             item: widget.items[i],
                             width: tabW,
                             selected: i == activePos,
-                            panelTop: panelTop,
-                            barHeight: barHeight,
+                            panelTop: _panelTop,
+                            barHeight: _barHeight,
                             safeBottom: safeBottom,
-                            circleTop: circleTop,
-                            circleSize: circleSize,
+                            circleTop: _circleTop,
+                            circleSize: _circleSize,
                             onTap: () => widget.onTap(widget.items[i].index),
                           ),
                       ],
@@ -181,7 +193,7 @@ class _AppBottomBarState extends State<AppBottomBar>
   }
 }
 
-/// Вкладка панели: иконка поднимается в круг, подпись скрывается.
+/// Вкладка панели: иконка поднимается в круг, подпись остаётся снизу.
 class _TabItem extends StatelessWidget {
   const _TabItem({
     required this.item,
@@ -211,8 +223,9 @@ class _TabItem extends StatelessWidget {
     final Widget icon =
         item.iconBuilder?.call(color, 24) ??
         Icon(item.icon, color: color, size: 24);
-    final double inactiveTop = panelTop + 10;
+    final double inactiveTop = panelTop + 12;
     final double activeTop = circleTop + (circleSize - 24) / 2;
+    final double labelTop = panelTop + 40;
     return Semantics(
       button: true,
       selected: selected,
@@ -223,23 +236,31 @@ class _TabItem extends StatelessWidget {
         child: SizedBox(
           width: width,
           height: panelTop + barHeight + safeBottom,
-          child: Column(
+          child: Stack(
             children: <Widget>[
-              AnimatedContainer(
+              AnimatedPositioned(
                 duration: const Duration(milliseconds: 320),
                 curve: Curves.fastOutSlowIn,
-                height: selected ? activeTop : inactiveTop,
+                left: 0,
+                right: 0,
+                top: selected ? activeTop : inactiveTop,
+                child: Center(
+                  child: AnimatedScale(
+                    duration: const Duration(milliseconds: 300),
+                    scale: selected ? 1.15 : 1.0,
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: Center(child: icon),
+                    ),
+                  ),
+                ),
               ),
-              AnimatedScale(
-                duration: const Duration(milliseconds: 300),
-                scale: selected ? 1.15 : 1.0,
-                child: icon,
-              ),
-              AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: selected ? 0.0 : 1.0,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 4),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: labelTop,
+                child: Center(
                   child: Text(
                     item.label,
                     maxLines: 1,
@@ -263,45 +284,59 @@ class _BarPainter extends CustomPainter {
   const _BarPainter({
     required this.activeX,
     required this.panelTop,
-    required this.bumpHeight,
+    required this.circleCenterY,
+    required this.bumpRadius,
     required this.color,
   });
   final double activeX;
   final double panelTop;
-  final double bumpHeight;
+  final double circleCenterY;
+  final double bumpRadius;
   final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
     final Paint paint = Paint()..color = color;
     final Path path = Path();
     final double w = size.width;
     final double h = size.height;
-    const double bumpW = 46;
-    final double top = panelTop;
-    final double peak = panelTop - bumpHeight;
-    path.moveTo(0, top);
-    path.lineTo(activeX - bumpW - 18, top);
+    final double leftX = activeX - bumpRadius;
+    final double rightX = activeX + bumpRadius;
+    final double leftStart = math.max(0, leftX - 26);
+    final double rightEnd = math.min(w, rightX + 26);
+
+    path.moveTo(0, panelTop);
+    path.lineTo(leftStart, panelTop);
     path.cubicTo(
-      activeX - bumpW + 8,
-      top,
-      activeX - bumpW + 8,
-      peak,
-      activeX,
-      peak,
+      leftStart + (leftX - leftStart) / 2,
+      panelTop,
+      leftX,
+      circleCenterY + 2,
+      leftX,
+      circleCenterY,
+    );
+    path.arcTo(
+      Rect.fromCircle(
+        center: Offset(activeX, circleCenterY),
+        radius: bumpRadius,
+      ),
+      math.pi,
+      math.pi,
+      false,
     );
     path.cubicTo(
-      activeX + bumpW - 8,
-      peak,
-      activeX + bumpW - 8,
-      top,
-      activeX + bumpW + 18,
-      top,
+      rightX,
+      circleCenterY + 2,
+      rightEnd - (rightEnd - rightX) / 2,
+      panelTop,
+      rightEnd,
+      panelTop,
     );
-    path.lineTo(w, top);
+    path.lineTo(w, panelTop);
     path.lineTo(w, h);
     path.lineTo(0, h);
     path.close();
-    canvas.drawShadow(path, Colors.black.withValues(alpha: 0.18), 8, false);
+    canvas.drawShadow(path, Colors.black.withValues(alpha: 0.16), 8, false);
     canvas.drawPath(path, paint);
   }
 
@@ -309,6 +344,7 @@ class _BarPainter extends CustomPainter {
   bool shouldRepaint(covariant _BarPainter oldDelegate) =>
       oldDelegate.activeX != activeX ||
       oldDelegate.panelTop != panelTop ||
-      oldDelegate.bumpHeight != bumpHeight ||
+      oldDelegate.circleCenterY != circleCenterY ||
+      oldDelegate.bumpRadius != bumpRadius ||
       oldDelegate.color != color;
 }
