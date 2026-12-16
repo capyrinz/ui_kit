@@ -61,11 +61,12 @@ class _StoryBookPageState extends State<StoryBookPage> {
             _section('Typography', _buildTypography()),
             _section('Buttons', _buildButtons()),
             _section('Inputs', _buildInputs()),
-            _section('Select', _buildSelect()),
+            _section('Select + BottomSheet', _buildSelect()),
             _section('Checkbox', _buildCheckbox()),
             _section('Pagination', _buildPagination()),
             _section('Card', _buildCard()),
             _section('Timer', const AppTimer(time: '01:23')),
+            _section('BottomBar', _buildBottomBar()),
           ],
         ),
       ),
@@ -151,6 +152,7 @@ class _StoryBookPageState extends State<StoryBookPage> {
   );
 
   Widget _buildSelect() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
       AppSelect(
         hintText: 'Category',
@@ -165,6 +167,61 @@ class _StoryBookPageState extends State<StoryBookPage> {
         items: const <String>['Image Puzzle', 'Circle Puzzle'],
         onSelected: (String value) {},
         enabled: false,
+      ),
+      const SizedBox(height: 12),
+      const Text(
+        'BottomSheet: открывается по тапу на Select. '
+        'Внутри есть заголовок, список вариантов, отметка выбранного и закрытие по тапу/свайпу.',
+        style: AppTextStyles.captionRegular,
+      ),
+      const SizedBox(height: 12),
+      Builder(
+        builder: (BuildContext context) => OutlinedButton(
+          onPressed: () => showModalBottomSheet<void>(
+            context: context,
+            backgroundColor: AppColors.white,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            builder: (BuildContext context) => SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.inputStroke,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'BottomSheet preview',
+                      style: AppTextStyles.title3Semibold,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Компонент используется Select для выбора категории.',
+                      style: AppTextStyles.textRegular,
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: AppButton(
+                        text: 'Close',
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          child: const Text('Open BottomSheet preview'),
+        ),
       ),
     ],
   );
@@ -203,6 +260,27 @@ class _StoryBookPageState extends State<StoryBookPage> {
         description: 'Card without action.',
         icon: Icons.block,
         enabled: false,
+      ),
+    ],
+  );
+
+  Widget _buildBottomBar() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      const Text(
+        'Schedule (center) shows bump. Other tabs: no bump, selected label becomes bolder.',
+        style: AppTextStyles.captionRegular,
+      ),
+      const SizedBox(height: 12),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: ColoredBox(
+          color: AppColors.white,
+          child: AppBottomBar(
+            currentIndex: _bottomIndex,
+            onTap: (int index) => setState(() => _bottomIndex = index),
+          ),
+        ),
       ),
     ],
   );

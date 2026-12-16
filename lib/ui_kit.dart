@@ -13,5 +13,6 @@ export 'src/widgets/app_checkbox.dart';
 export 'src/widgets/app_timer.dart';
 export 'src/widgets/app_card.dart';
 export 'src/widgets/app_bottom_bar.dart';
+export 'src/widgets/app_bottom_sheet.dart';
 export 'src/widgets/app_select.dart';
 export 'src/widgets/app_pagination.dart';

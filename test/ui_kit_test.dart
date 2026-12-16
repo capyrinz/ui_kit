@@ -4,6 +4,15 @@ import 'package:ui_kit/ui_kit.dart';
 
 Widget wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 
+CustomPainter barPainter(WidgetTester tester) => tester
+    .widgetList<CustomPaint>(find.byType(CustomPaint))
+    .map((CustomPaint paint) => paint.painter)
+    .whereType<CustomPainter>()
+    .singleWhere(
+      (CustomPainter painter) =>
+          painter.runtimeType.toString().contains('_BarPainter'),
+    );
+
 void main() {
   test('AppTheme использует токены UIKit', () {
     expect(
@@ -159,6 +168,28 @@ void main() {
       greaterThanOrEqualTo(136),
     );
   });
+
+  testWidgets(
+    'AppBottomBar сохраняет арку над Schedule при переключении вкладок',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        wrap(AppBottomBar(currentIndex: 1, onTap: (int index) {})),
+      );
+      final double discoverX =
+          (barPainter(tester) as dynamic).activeX as double;
+
+      await tester.pumpWidget(
+        wrap(AppBottomBar(currentIndex: 4, onTap: (int index) {})),
+      );
+      final double profileX = (barPainter(tester) as dynamic).activeX as double;
+
+      expect(profileX, closeTo(discoverX, 0.001));
+      expect(
+        discoverX,
+        closeTo(tester.getSize(find.byType(AppBottomBar)).width / 2, 0.001),
+      );
+    },
+  );
 
   testWidgets('AppCard и AppTimer отображают данные и реагируют на тап', (
     WidgetTester tester,

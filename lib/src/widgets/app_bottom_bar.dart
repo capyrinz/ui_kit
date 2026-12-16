@@ -21,10 +21,11 @@ class AppBottomBarItem {
   final Widget Function(Color color, double size)? iconBuilder;
 }
 
-/// Нижняя навигационная панель с перетекающим куполом и активным кружком.
+/// Нижняя навигационная панель с куполом, зафиксированным над Schedule.
 ///
-/// Назначение: 5 равноправных вкладок; активная иконка поднимается в круг,
-/// а купол вокруг неё движется вместе с выбранной вкладкой.
+/// Назначение: 5 равноправных вкладок; купол и поднятый круг всегда находятся
+/// над центральной вкладкой Schedule. При выборе других вкладок арка не движется,
+/// а выбранная подпись становится жирнее.
 ///
 /// Дата создания: 15-11-2026
 /// Автор создания: 7
@@ -136,7 +137,8 @@ class _AppBottomBarState extends State<AppBottomBar>
           return AnimatedBuilder(
             animation: _controller,
             builder: (BuildContext context, Widget? child) {
-              final double activeX = (_currentPos + 0.5) * tabW;
+              final int schedulePos = _indexFor(2);
+              final double scheduleX = (schedulePos + 0.5) * tabW;
               final int activePos = _indexFor(widget.currentIndex);
               return Stack(
                 clipBehavior: Clip.none,
@@ -144,7 +146,7 @@ class _AppBottomBarState extends State<AppBottomBar>
                   Positioned.fill(
                     child: CustomPaint(
                       painter: _BarPainter(
-                        activeX: activeX,
+                        activeX: scheduleX,
                         panelTop: _panelTop,
                         circleCenterY: _circleCenterY,
                         bumpRadius: _bumpRadius,
@@ -153,7 +155,7 @@ class _AppBottomBarState extends State<AppBottomBar>
                     ),
                   ),
                   Positioned(
-                    left: activeX - _circleSize / 2,
+                    left: scheduleX - _circleSize / 2,
                     top: _circleTop,
                     child: Container(
                       width: _circleSize,
@@ -173,6 +175,7 @@ class _AppBottomBarState extends State<AppBottomBar>
                             item: widget.items[i],
                             width: tabW,
                             selected: i == activePos,
+                            raised: i == schedulePos,
                             panelTop: _panelTop,
                             barHeight: _barHeight,
                             safeBottom: safeBottom,
@@ -193,12 +196,13 @@ class _AppBottomBarState extends State<AppBottomBar>
   }
 }
 
-/// Вкладка панели: иконка поднимается в круг, подпись остаётся снизу.
+/// Вкладка панели: иконка Schedule всегда поднята в центр купола.
 class _TabItem extends StatelessWidget {
   const _TabItem({
     required this.item,
     required this.width,
     required this.selected,
+    required this.raised,
     required this.panelTop,
     required this.barHeight,
     required this.safeBottom,
@@ -209,6 +213,7 @@ class _TabItem extends StatelessWidget {
   final AppBottomBarItem item;
   final double width;
   final bool selected;
+  final bool raised;
   final double panelTop;
   final double barHeight;
   final double safeBottom;
@@ -243,11 +248,11 @@ class _TabItem extends StatelessWidget {
                 curve: Curves.fastOutSlowIn,
                 left: 0,
                 right: 0,
-                top: selected ? activeTop : inactiveTop,
+                top: raised ? activeTop : inactiveTop,
                 child: Center(
                   child: AnimatedScale(
                     duration: const Duration(milliseconds: 300),
-                    scale: selected ? 1.15 : 1.0,
+                    scale: selected ? 1.08 : 1.0,
                     child: SizedBox(
                       width: 24,
                       height: 24,
@@ -268,6 +273,7 @@ class _TabItem extends StatelessWidget {
                     style: AppTextStyles.caption2Bold.copyWith(
                       color: color,
                       fontSize: 11,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
                     ),
                   ),
                 ),
